@@ -343,6 +343,7 @@ function papier(f) {
 
 function verifierReglages() {
   const manque = service() === 'openai' ? !$('cle').value.trim() : !$('jeton').value.trim() || !$('produit').value.trim();
+  if (window.melezes?.connecte()) { $('message').textContent = ''; return true; }
   $('message').textContent = manque ? (service() === 'openai' ? 'Coller votre clé OpenAI dans les réglages.' : 'Indiquer le jeton et le numéro du produit Infomaniak dans les réglages.') : '';
   if (manque) ouvrirVolet(true);
   return !$('message').textContent;

@@ -113,15 +113,37 @@ function normTri(r) {
 /* ============ 4. LES APPELS AUX MODÈLES ============ */
 
 class ErreurIA extends Error {}
+
+// Connexion par mot de passe : le relais appelle les services avec les clés de l'hôtel, gardées chez lui.
+// Le jeton de session (12 heures) reste dans cet onglet ; aucune clé n'arrive dans la page.
+function acces() {
+  try { const a = JSON.parse(sessionStorage.getItem('acces')); return a && a.fin > Date.now() / 1000 + 60 ? a : null; } catch { return null; }
+}
+window.melezes = {
+  connecte: () => !!acces(),
+  async connecter(motDePasse) {
+    let r; try { r = await fetch(RELAIS + '/connexion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mot_de_passe: motDePasse }) }); }
+    catch { throw new Error('Le relais ne répond pas : vérifier le réseau ou un bloqueur de publicité'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error?.message || `Erreur ${r.status}`);
+    sessionStorage.setItem('acces', JSON.stringify(j));
+  },
+  deconnecter: () => sessionStorage.removeItem('acces'),
+};
+
 async function appeler(service, url, corps) {
+  const session = acces();
+  if (session) url = service === 'openai' ? url.replace('https://api.openai.com/', RELAIS + '/openai/') : RELAIS + '/infomaniak/chat';
   const cle = service === 'openai' ? valeur('cle') : valeur('jeton');
-  if (!cle) throw new ErreurIA(service === 'openai' ? 'Coller votre clé OpenAI dans les réglages' : 'Coller votre jeton Infomaniak dans les réglages');
+  if (!session && !cle) throw new ErreurIA(service === 'openai' ? 'Se connecter avec le mot de passe, ou coller une clé OpenAI dans les réglages' : 'Se connecter avec le mot de passe, ou coller un jeton Infomaniak dans les réglages');
+  const entetes = session ? { 'X-Acces': session.jeton } : { Authorization: 'Bearer ' + cle };
   for (let essai = 0; ; essai++) {
     let r;
-    try { r = await fetch(url, { method: corps ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + cle, ...(corps && { 'Content-Type': 'application/json' }) }, body: corps && JSON.stringify(corps) }); }
+    try { r = await fetch(url, { method: corps ? 'POST' : 'GET', headers: { ...entetes, ...(corps && { 'Content-Type': 'application/json' }) }, body: corps && JSON.stringify(corps) }); }
     catch { if (essai < 2) { await new Promise(f => setTimeout(f, 2000)); continue; } throw new ErreurIA(`${service} ne répond pas : vérifier le réseau, le VPN ou un bloqueur de publicité`); }
     if ((r.status === 429 || r.status >= 500) && essai < 3) { await new Promise(f => setTimeout(f, Math.min(Number(r.headers.get('Retry-After')) || 2 ** (essai + 1), 30) * 1000)); continue; }
     const json = await r.json().catch(() => ({}));
+    if (r.status === 401 && session) { window.melezes.deconnecter(); throw new ErreurIA(json.error?.message || 'Session expirée : recharger la page et se reconnecter'); }
     if (r.status === 401) throw new ErreurIA(`Clé ${service} refusée : la recopier en entier ou en créer une nouvelle`);
     if (r.status === 429) throw new ErreurIA(`${service} refuse la demande : crédit épuisé ou limite atteinte`);
     if (!r.ok) throw new ErreurIA(`${service}, erreur ${r.status} : ${json.error?.message || json.error?.description || 'sans détail'}`);
@@ -140,9 +162,9 @@ async function responses(nom, base64, demande, schema) {
 }
 async function chat(texteDoc, demande, schema) {
   const produit = valeur('produit');
-  if (!/^\d+$/.test(produit)) throw new ErreurIA('Indiquer le numéro du produit AI Tools Infomaniak dans les réglages');
+  if (!acces() && !/^\d+$/.test(produit)) throw new ErreurIA('Indiquer le numéro du produit AI Tools Infomaniak dans les réglages');
   const r = await appeler('infomaniak', `${RELAIS}/2/ai/${produit}/openai/v1/chat/completions`, {
-    model: valeur('modeleIk') || 'mistralai/Ministral-3-14B-Instruct-2512', stream: false, temperature: 0,
+    model: valeur('modeleIk') || acces()?.services?.find(s => s.id === 'infomaniak')?.modele || 'mistralai/Ministral-3-14B-Instruct-2512', stream: false, temperature: 0,
     messages: [{ role: 'system', content: `${demande}\nRéponds uniquement avec un objet JSON conforme à ce schéma :\n${JSON.stringify(schema)}` }, { role: 'user', content: texteDoc }],
     response_format: { type: 'json_schema', json_schema: { name: 'document', strict: true, schema } } });
   const sortie = r.choices?.[0]?.message?.content || '';
@@ -410,8 +432,9 @@ function traiter({ document: ident, service, seuil, garder, type_force }) {
 async function repondre(chemin, methode, options) {
   const lireJson = () => { try { return JSON.parse(options.body || '{}'); } catch { return {}; } };
   if (chemin === '/api/config') return json({ factures: registre('factures', []).length, fournisseurs: Object.keys(registre('fournisseurs', {})).length,
-    services: [{ id: 'openai', nom: 'OpenAI', modele: MODELE_OPENAI, pays: 'États-Unis' }, { id: 'infomaniak', nom: 'Infomaniak', modele: valeur('modeleIk') || 'Ministral', pays: 'Suisse' }],
-    seuil: SEUIL, connexion: false, releve: false, paiement: true, debiteur: 'Hôtel Les Mélèzes SA',
+    services: [{ id: 'openai', nom: 'OpenAI', modele: MODELE_OPENAI, pays: 'États-Unis' }, { id: 'infomaniak', nom: 'Infomaniak', modele: valeur('modeleIk') || 'Ministral', pays: 'Suisse' }]
+      .filter(s => !acces() || acces().services.some(x => x.id === s.id)),
+    seuil: SEUIL, connexion: !!acces(), releve: false, paiement: true, debiteur: 'Hôtel Les Mélèzes SA',
     demandes: { tri: DEMANDE_TRI, types: TYPES, facture: DEMANDE_FACTURE, offre: DEMANDE_OFFRE } });
   if (chemin === '/api/historique') {
     if (methode === 'DELETE') { garderRegistre('factures', []); garderRegistre('fournisseurs', {}); }
@@ -465,7 +488,7 @@ async function repondre(chemin, methode, options) {
     return new Response(f.contenu, { headers: { 'Content-Type': 'application/xml', 'Content-Disposition': `attachment; filename="${f.ident}.xml"` } });
   }
   if (chemin === '/api/releve') return refus(400, 'La relève des e-mails demande la version Docker (serveur)');
-  if (chemin === '/api/deconnexion') return json({ ok: true });
+  if (chemin === '/api/deconnexion') { window.melezes.deconnecter(); return json({ ok: true }); }
   return refus(404, 'Adresse inconnue');
 }
 

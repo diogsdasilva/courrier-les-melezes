@@ -19,7 +19,25 @@ REGLAGES_IA = """<label>Service IA<select id="service"></select></label>
       <label class="ia infomaniak" hidden>Jeton Infomaniak<input type="password" id="jeton" autocomplete="off" spellcheck="false"></label>
       <label class="ia infomaniak" hidden>Numéro du produit AI Tools<input id="produit" inputmode="numeric" autocomplete="off"></label>
       <label class="ia infomaniak" hidden>Modèle<input id="modeleIk" autocomplete="off" placeholder="mistralai/Ministral-3-14B-Instruct-2512"></label>
-      <p class="note">La clé reste dans cette page : elle n’est jamais enregistrée et disparaît quand l’onglet se ferme.</p>"""
+      <p class="note ia openai infomaniak">La clé reste dans cette page : elle n’est jamais enregistrée et disparaît quand l’onglet se ferme.</p>"""
+
+ENTREE = """<div class="entree" id="entree" hidden>
+  <form id="formEntree">
+    <h2>Les Mélèzes, courrier entrant</h2>
+    <label>Mot de passe de l’application<input type="password" id="motDePasse" autocomplete="current-password" required autofocus></label>
+    <p class="note erreur" id="erreurEntree" role="alert"></p>
+    <button class="bouton principal" type="submit" id="entrer">Entrer</button>
+    <button class="lien" type="button" id="propreCle">Utiliser ma propre clé à la place</button>
+  </form>
+</div>"""
+STYLE_ENTREE = """.entree{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(18,60,53,.55);backdrop-filter:blur(3px)}
+.entree[hidden]{display:none}
+.entree form{background:#fff;border-radius:16px;padding:32px;width:min(420px,92vw);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.entree h2{margin:0 0 4px;font-size:20px}
+.entree label{display:grid;gap:6px;font-size:14px}
+.entree input{font:inherit;padding:10px 12px;border:1px solid #cfd8d4;border-radius:10px}
+.entree .erreur{color:#b3261e;margin:0;min-height:1em}
+.entree .lien{background:none;border:0;color:#2c6a5d;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}"""
 
 page = (STATIC / "index.html").read_text(encoding="utf-8")
 page = remplacer(page, 'href="/favicon.svg"', 'href="static/favicon.svg"')
@@ -28,6 +46,8 @@ page = remplacer(page, 'class="marque" href="/"', 'class="marque" href="./"')
 page = remplacer(page, '<label>Service IA<select id="service"></select></label>', REGLAGES_IA)
 page = remplacer(page, '<p class="note" id="etatPaiement"></p>',
                  '<label>IBAN du compte de l’hôtel, pour le fichier de paiement<input id="ibanHotel" autocomplete="off" spellcheck="false" placeholder="CH.."></label>')
+page = page.replace('<header', ENTREE + '\n<header', 1)
+page = remplacer(page, '</style>', STYLE_ENTREE + '\n</style>')
 page = remplacer(page, '<script type="module" src="/app.js"></script>',
                  '<script src="pages/jsQR.js"></script>\n<script type="module" src="pages/serveur.js"></script>\n'
                  '<script type="module" src="pages/app.js"></script>\n<script type="module" src="pages/reglages.js"></script>')
@@ -40,6 +60,7 @@ code = remplacer(code, "fetch('/api/", "fetch('api/")
 code = code.replace("api('/api/", "api('api/").replace("api(`/api/", "api(`api/")
 code = remplacer(code, """$('message').textContent = CONFIG.services.length ? '' : "Aucun service IA n'est configuré sur le serveur : ajoutez une clé dans le fichier .env, puis redémarrez le conteneur.";""",
                  """const manque = service() === 'openai' ? !$('cle').value.trim() : !$('jeton').value.trim() || !$('produit').value.trim();
+  if (window.melezes?.connecte()) { $('message').textContent = ''; return true; }
   $('message').textContent = manque ? (service() === 'openai' ? 'Coller votre clé OpenAI dans les réglages.' : 'Indiquer le jeton et le numéro du produit Infomaniak dans les réglages.') : '';
   if (manque) ouvrirVolet(true);""")
 code = code.replace("vérifier que le conteneur tourne", "recharger la page")

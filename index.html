@@ -147,9 +147,26 @@
   @media (max-width:1080px) { #documents { grid-template-columns:1fr; } .panneau { position:static; max-height:none; } }
   @media (max-width:760px) { header { flex-wrap:wrap; gap:12px; padding:12px 16px; } .chaine, #vide, #message { margin-left:16px; margin-right:16px; } #documents, #tests { padding-left:16px; padding-right:16px; } .chaine { overflow-x:auto; } .etapes, .piste { min-width:820px; } #vide p { font-size:26px; } .volet { right:auto; left:0; } }
   @media (prefers-reduced-motion:reduce) { .jeton { transition:none; animation:none !important; } }
+.entree{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(18,60,53,.55);backdrop-filter:blur(3px)}
+.entree[hidden]{display:none}
+.entree form{background:#fff;border-radius:16px;padding:32px;width:min(420px,92vw);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.entree h2{margin:0 0 4px;font-size:20px}
+.entree label{display:grid;gap:6px;font-size:14px}
+.entree input{font:inherit;padding:10px 12px;border:1px solid #cfd8d4;border-radius:10px}
+.entree .erreur{color:#b3261e;margin:0;min-height:1em}
+.entree .lien{background:none;border:0;color:#2c6a5d;text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
 </style>
 </head>
 <body>
+<div class="entree" id="entree" hidden>
+  <form id="formEntree">
+    <h2>Les Mélèzes, courrier entrant</h2>
+    <label>Mot de passe de l’application<input type="password" id="motDePasse" autocomplete="current-password" required autofocus></label>
+    <p class="note erreur" id="erreurEntree" role="alert"></p>
+    <button class="bouton principal" type="submit" id="entrer">Entrer</button>
+    <button class="lien" type="button" id="propreCle">Utiliser ma propre clé à la place</button>
+  </form>
+</div>
 <header>
   <a class="marque" href="./" title="Recharger la page">
     <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#123c35"/><path d="M20 6l5 9h-3l5 8h-3.500l5.500 8H11l5.500-8H13l5-8h-3zM18.700 31h2.600v4h-2.600z" fill="#f2b632"/></svg>
@@ -167,7 +184,7 @@
       <label class="ia infomaniak" hidden>Jeton Infomaniak<input type="password" id="jeton" autocomplete="off" spellcheck="false"></label>
       <label class="ia infomaniak" hidden>Numéro du produit AI Tools<input id="produit" inputmode="numeric" autocomplete="off"></label>
       <label class="ia infomaniak" hidden>Modèle<input id="modeleIk" autocomplete="off" placeholder="mistralai/Ministral-3-14B-Instruct-2512"></label>
-      <p class="note">La clé reste dans cette page : elle n’est jamais enregistrée et disparaît quand l’onglet se ferme.</p>
+      <p class="note ia openai infomaniak">La clé reste dans cette page : elle n’est jamais enregistrée et disparaît quand l’onglet se ferme.</p>
       <p class="note" id="lieu"></p>
       <label>Confiance minimale pour le tri<input type="number" id="seuil" min="0" max="1" step="0.05" value="0.8"></label>
       <label>IBAN du compte de l’hôtel, pour le fichier de paiement<input id="ibanHotel" autocomplete="off" spellcheck="false" placeholder="CH.."></label>
