@@ -1,6 +1,6 @@
 {
   "name": "Courrier des Mélèzes",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
   "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
   "forwardPorts": [8000],
   "portsAttributes": { "8000": { "label": "Les Mélèzes", "onAutoForward": "notify" } },
