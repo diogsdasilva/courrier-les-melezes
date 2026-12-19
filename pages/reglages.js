@@ -6,7 +6,9 @@ for (const id of garder) {
   try { $(id).value = localStorage.getItem('reglage-' + id) || ''; } catch {}
   $(id).addEventListener('change', () => { try { localStorage.setItem('reglage-' + id, $(id).value.trim()); } catch {} });
 }
-const montrerChamps = () => document.querySelectorAll('.ia').forEach(l => { l.hidden = !l.classList.contains($('service').value || 'openai'); });
+// Les champs de clé ne s'affichent que si la personne choisit d'utiliser sa propre clé
+let propre = false;
+const montrerChamps = () => document.querySelectorAll('.ia').forEach(l => { l.hidden = !propre || !l.classList.contains($('service').value || 'openai'); });
 $('service').addEventListener('change', montrerChamps);
 new MutationObserver(montrerChamps).observe($('service'), { childList: true });
 montrerChamps();
@@ -20,8 +22,10 @@ if (connecte) {
   $('service').addEventListener('change', () => document.querySelectorAll('.ia').forEach(l => { l.hidden = true; }));
   new MutationObserver(() => document.querySelectorAll('.ia').forEach(l => { l.hidden = true; })).observe($('service'), { childList: true });
 } else {
-  let ignore = false; try { ignore = sessionStorage.getItem('propreCle') === '1'; } catch {}
-  $('entree').hidden = ignore;
+  try { sessionStorage.removeItem('propreCle'); } catch {}
+  $('entree').hidden = false;
+  $('ouvrirEntree').hidden = false;
+  $('ouvrirEntree').onclick = () => { $('entree').hidden = false; $('motDePasse').focus(); };
 }
 $('formEntree').onsubmit = async e => {
   e.preventDefault(); $('entrer').disabled = true; $('erreurEntree').textContent = '';
@@ -29,4 +33,4 @@ $('formEntree').onsubmit = async e => {
   catch (err) { $('erreurEntree').textContent = err.message; $('motDePasse').select(); }
   finally { $('entrer').disabled = false; }
 };
-$('propreCle').onclick = () => { try { sessionStorage.setItem('propreCle', '1'); } catch {} $('entree').hidden = true; };
+$('propreCle').onclick = () => { propre = true; montrerChamps(); $('entree').hidden = true; $('ouvrirEntree').hidden = false; };

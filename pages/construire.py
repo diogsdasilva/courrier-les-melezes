@@ -14,7 +14,8 @@ def remplacer(texte, avant, apres):
     return texte.replace(avant, apres)
 
 
-REGLAGES_IA = """<label>Service IA<select id="service"></select></label>
+REGLAGES_IA = """<button class="bouton principal" id="ouvrirEntree" type="button" hidden>Se connecter avec le mot de passe</button>
+      <label>Service IA<select id="service"></select></label>
       <label class="ia openai">Clé OpenAI<input type="password" id="cle" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
       <label class="ia infomaniak" hidden>Jeton Infomaniak<input type="password" id="jeton" autocomplete="off" spellcheck="false"></label>
       <label class="ia infomaniak" hidden>Numéro du produit AI Tools<input id="produit" inputmode="numeric" autocomplete="off"></label>
@@ -61,8 +62,8 @@ code = code.replace("api('/api/", "api('api/").replace("api(`/api/", "api(`api/"
 code = remplacer(code, """$('message').textContent = CONFIG.services.length ? '' : "Aucun service IA n'est configuré sur le serveur : ajoutez une clé dans le fichier .env, puis redémarrez le conteneur.";""",
                  """const manque = service() === 'openai' ? !$('cle').value.trim() : !$('jeton').value.trim() || !$('produit').value.trim();
   if (window.melezes?.connecte()) { $('message').textContent = ''; return true; }
-  $('message').textContent = manque ? (service() === 'openai' ? 'Coller votre clé OpenAI dans les réglages.' : 'Indiquer le jeton et le numéro du produit Infomaniak dans les réglages.') : '';
-  if (manque) ouvrirVolet(true);""")
+  $('message').textContent = manque ? 'Se connecter avec le mot de passe de l’application.' : '';
+  if (manque) document.getElementById('entree').hidden = false;""")
 code = code.replace("vérifier que le conteneur tourne", "recharger la page")
 code = remplacer(code, "$('etatPaiement').textContent =", "void")
 (PAGES / "app.js").write_text("// Fichier construit par pages/construire.py à partir de static/app.js : ne pas modifier ici.\n" + code, encoding="utf-8")

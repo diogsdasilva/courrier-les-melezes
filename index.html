@@ -179,6 +179,7 @@
     <button class="bouton" id="reglages" aria-expanded="false" aria-controls="volet"><i></i><span id="etatCle">Service IA</span></button>
     <div class="volet" id="volet" hidden>
       <label>Votre nom, pour signer les validations<input id="nomPersonne" autocomplete="name" maxlength="60" placeholder="Prénom Nom"></label>
+      <button class="bouton principal" id="ouvrirEntree" type="button" hidden>Se connecter avec le mot de passe</button>
       <label>Service IA<select id="service"></select></label>
       <label class="ia openai">Clé OpenAI<input type="password" id="cle" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
       <label class="ia infomaniak" hidden>Jeton Infomaniak<input type="password" id="jeton" autocomplete="off" spellcheck="false"></label>
