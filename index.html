@@ -640,8 +640,11 @@ $('listerModeles').onclick = async () => {
   if (!$('cle').value.trim() || !$('produit').value.trim()) { $('message').textContent = 'Collez le jeton et le numéro du produit.'; return; }
   try {
     const r = await appeler(`https://relais-infomaniak.diogo-da-silva.workers.dev/2/ai/${encodeURIComponent($('produit').value.trim())}/openai/v1/models`);
-    $('modeles').replaceChildren(...(r.data || []).map(m => el('option', { value: m.id })));
-    $('modeleIk').value ||= r.data?.[0]?.id || ''; etatConnexion(); $('message').textContent = '';
+    // Garder seulement les modèles qui écrivent du texte (pas la recherche, l'audio ou les images)
+    const lecteurs = (r.data || []).map(m => m.id).filter(id => !/bge|embed|minilm|rerank|whisper|flux|photomaker|stable|sdxl|tts/i.test(id));
+    $('modeles').replaceChildren(...lecteurs.map(id => el('option', { value: id })));
+    if (!lecteurs.includes($('modeleIk').value)) $('modeleIk').value = lecteurs.find(id => /ministral/i.test(id)) || lecteurs[0] || '';
+    etatConnexion(); $('message').textContent = '';
   } catch (e) { $('message').textContent = e.message; }
 };
 
