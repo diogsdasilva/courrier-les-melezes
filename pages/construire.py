@@ -52,6 +52,11 @@ page = remplacer(page, '</style>', STYLE_ENTREE + '\n</style>')
 page = remplacer(page, '<script type="module" src="/app.js"></script>',
                  '<script src="pages/jsQR.js"></script>\n<script type="module" src="pages/serveur.js"></script>\n'
                  '<script type="module" src="pages/app.js"></script>\n<script type="module" src="pages/reglages.js"></script>')
+# Numéro de version sur chaque script : le navigateur reprend toujours la dernière version, jamais un fichier gardé en cache
+import hashlib
+version = hashlib.sha256("".join((PAGES / n).read_text(encoding="utf-8") for n in ["serveur.js", "reglages.js"]).encode() + (STATIC / "app.js").read_bytes()).hexdigest()[:10]
+for n in ["jsQR.js", "serveur.js", "app.js", "reglages.js"]:
+    page = page.replace(f'src="pages/{n}"', f'src="pages/{n}?v={version}"')
 (RACINE / "index.html").write_text(page, encoding="utf-8")
 
 code = (STATIC / "app.js").read_text(encoding="utf-8")
