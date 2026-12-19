@@ -230,7 +230,7 @@ const service = () => $('service').value;
 // La liste des modèles, elle, reste lisible : elle dit si la clé est bonne.
 async function diagnostiquer(url) {
   const reseau = `Connexion impossible à ${new URL(url).host} : ouvrez le fichier dans Chrome (pas dans un aperçu), puis vérifiez réseau, VPN et bloqueur de publicité`;
-  if (!url.startsWith('https://api.openai.com/')) return { texte: reseau + ', ou service qui refuse les navigateurs' };
+  if (!url.startsWith('https://api.openai.com/')) return { texte: reseau };
   let r;
   try { r = await fetch('https://api.openai.com/v1/models', { headers: { 'Authorization': 'Bearer ' + $('cle').value.trim() } }); }
   catch { return { texte: reseau }; }
@@ -284,7 +284,7 @@ async function responses(doc, demande, schema) {
 
 // Infomaniak : format « chat completions », on envoie le texte du document
 async function chat(doc, demande, schema) {
-  const r = await appeler(`https://api.infomaniak.com/2/ai/${encodeURIComponent($('produit').value.trim())}/openai/v1/chat/completions`, {
+  const r = await appeler(`https://relais-infomaniak.diogo-da-silva.workers.dev/2/ai/${encodeURIComponent($('produit').value.trim())}/openai/v1/chat/completions`, {
     model: $('modeleIk').value.trim(), stream: false, temperature: 0,
     messages: [
       { role: 'system', content: `${demande}\nRéponds uniquement avec un objet JSON conforme à ce schéma :\n${JSON.stringify(schema)}` },
@@ -638,7 +638,7 @@ $('service').onchange = () => {
 $('listerModeles').onclick = async () => {
   if (!$('cle').value.trim() || !$('produit').value.trim()) { $('message').textContent = 'Collez le jeton et le numéro du produit.'; return; }
   try {
-    const r = await appeler(`https://api.infomaniak.com/2/ai/${encodeURIComponent($('produit').value.trim())}/openai/v1/models`);
+    const r = await appeler(`https://relais-infomaniak.diogo-da-silva.workers.dev/2/ai/${encodeURIComponent($('produit').value.trim())}/openai/v1/models`);
     $('modeles').replaceChildren(...(r.data || []).map(m => el('option', { value: m.id })));
     $('modeleIk').value ||= r.data?.[0]?.id || ''; etatConnexion(); $('message').textContent = '';
   } catch (e) { $('message').textContent = e.message; }
