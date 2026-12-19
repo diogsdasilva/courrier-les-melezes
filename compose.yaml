@@ -1,0 +1,17 @@
+services:
+  melezes:
+    build: .
+    image: courrier-les-melezes
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"   # accessible seulement depuis cet ordinateur
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - donnees:/donnees   # registre des factures déjà traitées
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+volumes:
+  donnees:

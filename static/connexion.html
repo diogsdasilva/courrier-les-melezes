@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Mélèzes, connexion</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  @font-face { font-family:"Hanken Grotesk"; font-weight:100 900; src:url("/vendor/hanken-grotesk.woff2") format("woff2"); }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#123c35; color:#13211f; font:15px/1.45 "Hanken Grotesk","Segoe UI",system-ui,sans-serif; }
+  form { width:min(360px, calc(100vw - 32px)); background:#fff; border-radius:20px; padding:28px; display:grid; gap:14px; box-shadow:0 30px 80px #0005; }
+  svg { width:44px; height:44px; } h1 { margin:0; font-size:22px; letter-spacing:-.02em; } p { margin:0; color:#5a6a66; }
+  label { display:grid; gap:5px; color:#5a6a66; font-size:14px; }
+  input { height:44px; border:1px solid #c5d2ce; border-radius:10px; padding:0 12px; font:inherit; }
+  button { height:44px; border:0; border-radius:10px; background:#123c35; color:#fff; font:inherit; font-weight:650; cursor:pointer; } button:disabled { opacity:.5; }
+  :focus-visible { outline:3px solid #f2b632; outline-offset:2px; }
+  #erreur { color:#c0372b; font-weight:600; } #erreur:empty { display:none; }
+</style>
+</head>
+<body>
+<form id="formulaire">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#123c35"/><path d="M20 6l5 9h-3l5 8h-3.500l5.500 8H11l5.500-8H13l5-8h-3zM18.700 31h2.600v4h-2.600z" fill="#f2b632"/></svg>
+  <h1>Les Mélèzes</h1>
+  <p>Courrier entrant. Connexion réservée au personnel.</p>
+  <label>Mot de passe<input type="password" id="motDePasse" autocomplete="current-password" required autofocus></label>
+  <p id="erreur" role="alert"></p>
+  <button type="submit" id="entrer">Se connecter</button>
+</form>
+<script src="/connexion.js"></script>
+</body>
+</html>

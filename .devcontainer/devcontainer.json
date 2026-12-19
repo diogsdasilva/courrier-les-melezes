@@ -1,0 +1,15 @@
+{
+  "name": "Courrier des Mélèzes",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "forwardPorts": [8000],
+  "portsAttributes": { "8000": { "label": "Les Mélèzes", "onAutoForward": "notify" } },
+  "postStartCommand": "bash .devcontainer/demarrer.sh",
+  "secrets": {
+    "OPENAI_API_KEY": { "description": "Clé OpenAI (facultative si Infomaniak est rempli)" },
+    "INFOMANIAK_TOKEN": { "description": "Jeton d'API Infomaniak limité à AI Tools (facultatif si OpenAI est rempli)" },
+    "INFOMANIAK_PRODUCT_ID": { "description": "Numéro du produit AI Tools Infomaniak" },
+    "MOT_DE_PASSE": { "description": "Mot de passe à donner aux personnes qui utilisent l'application" },
+    "DEBITEUR_IBAN": { "description": "Facultatif : IBAN de l'hôtel pour le fichier de paiement" }
+  }
+}
